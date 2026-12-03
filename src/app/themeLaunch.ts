@@ -4,6 +4,7 @@ import * as os from "os";
 import * as path from "path";
 import { ThemeMode } from "../settings/AppSettings";
 import { exitProcess } from "../util/exit";
+import { OLD_THEME_MARK } from "../util/migrate";
 
 /*
  * Theme helpers. The native Qt look comes from Qt's GTK3 platform theme;
@@ -11,7 +12,7 @@ import { exitProcess } from "../util/exit";
  * (with GTK_THEME) is only the fallback when live switching isn't possible.
  */
 
-const MARK = "NIPPLETUNER_THEME"; // set on relaunch, so we don't loop
+const MARK = "NUBTUNE_THEME"; // set on relaunch, so we don't loop
 
 function themeDirs(): string[] {
 	return ["/usr/share/themes", path.join(os.homedir(), ".themes"), path.join(os.homedir(), ".local/share/themes")];
@@ -56,7 +57,7 @@ export function gtkThemeFor(mode: "light" | "dark", current = systemGtkTheme()):
  * relaunch once without it. Returns true if relaunching.
  */
 export function dropLegacyThemeEnvironment(): boolean {
-	if (!process.env[MARK]) return false;
+	if (!process.env[MARK] && !process.env[OLD_THEME_MARK]) return false;
 	relaunch("auto");
 	return true;
 }
@@ -65,8 +66,9 @@ export function dropLegacyThemeEnvironment(): boolean {
 export function relaunch(mode: ThemeMode, extraArgs: string[] = []): void {
 	const env = { ...process.env };
 	if (mode === "auto") {
-		if (env[MARK]) delete env.GTK_THEME; // only undo what we set ourselves
+		if (env[MARK] || env[OLD_THEME_MARK]) delete env.GTK_THEME; // only undo what we set ourselves
 		delete env[MARK];
+		delete env[OLD_THEME_MARK];
 	} else {
 		env.GTK_THEME = gtkThemeFor(mode);
 		env[MARK] = mode;

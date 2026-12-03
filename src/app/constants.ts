@@ -16,6 +16,6 @@ export const DEFAULTS = { deadzone: 0, sensitivity: 1, step: 0.2 };
 
 
 export const FILE_FORMATS = {
-	profile: "nippletuner-profile",
-	curve: "nippletuner-curve",
+	profile: "nubtune-profile",
+	curve: "nubtune-curve",
 };

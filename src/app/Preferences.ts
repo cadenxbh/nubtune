@@ -97,11 +97,11 @@ export default class Preferences {
 
 	private async installService(): Promise<void> {
 		const go = await ask(this.win, {
-			title: "NippleTuner — keep running when closed",
-			text: "Keep your applied profile working after you close NippleTuner?",
+			title: "nubtune — keep running when closed",
+			text: "Keep your applied profile working after you close nubtune?",
 			informative:
-				"NippleTuner will set up a small background service for your user account. It applies your " +
-				"applied profile (the one from Save & Apply or the tray) whenever no NippleTuner window is " +
+				"nubtune will set up a small background service for your user account. It applies your " +
+				"applied profile (the one from Save & Apply or the tray) whenever no nubtune window is " +
 				"running — including right after you log in.\n\n" +
 				"• No password needed; nothing system-wide is changed.\n" +
 				"• To undo it, uncheck this option. The TrackPoint goes back to normal as soon as the service stops.\n" +
@@ -118,7 +118,7 @@ export default class Preferences {
 			this.service.install();
 		} catch (err: any) {
 			this.service.uninstall();
-			showError(this.win, "NippleTuner", "Couldn't set up the background service.", err?.message ?? String(err));
+			showError(this.win, "nubtune", "Couldn't set up the background service.", err?.message ?? String(err));
 		}
 		this.menu.setChecked("prefs.backgroundService", this.service.installed);
 		this.hooks.backgroundServiceChanged();
@@ -136,8 +136,8 @@ export default class Preferences {
 		this.settings.setTheme(mode);
 		if (this.hooks.applyTheme()) return;
 		const now = await ask(this.win, {
-			title: "NippleTuner — theme",
-			text: "Restart NippleTuner to change the theme?",
+			title: "nubtune — theme",
+			text: "Restart nubtune to change the theme?",
 			informative:
 				"The theme can't be switched live in this session (a GTK_THEME environment variable is set, or Qt " +
 				"isn't using its GTK theme). It's saved and will apply after a restart.",

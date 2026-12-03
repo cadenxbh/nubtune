@@ -93,8 +93,8 @@ export default class DeviceController {
 						if (/EVIOCGRAB.*errno 16/.test(msg)) {
 							this.onError(
 								"Another program is controlling the TrackPoint",
-								"NippleTuner couldn't take control of the TrackPoint because another program already has exclusive control of it " +
-								"(for example another copy of NippleTuner, or a remapping tool like input-remapper with a TrackPoint preset). " +
+								"nubtune couldn't take control of the TrackPoint because another program already has exclusive control of it " +
+								"(for example another copy of nubtune, or a remapping tool like input-remapper with a TrackPoint preset). " +
 								"Close that program, then try again.",
 							);
 						} else {

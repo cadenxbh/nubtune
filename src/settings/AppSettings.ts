@@ -4,7 +4,7 @@ import * as path from "path";
 import { readJSON, writeJSON } from "../util/storage";
 
 export interface AppSettingsData {
-	/** Launch NippleTuner (in the tray) when you log in. */
+	/** Launch nubtune (in the tray) when you log in. */
 	loadOnStartup: boolean;
 	/** Profile applied automatically when the app starts (null = none). */
 	startupProfileId: string | null;
@@ -33,7 +33,7 @@ const DEFAULTS: AppSettingsData = {
 const AUTOSTART_FILE = path.join(
 	process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"),
 	"autostart",
-	"nippletuner.desktop",
+	"nubtune.desktop",
 );
 
 export default class AppSettings {
@@ -47,6 +47,15 @@ export default class AppSettings {
 
 	get loadOnStartup(): boolean {
 		return this.data.loadOnStartup;
+	}
+
+	/** The autostart entry launches this build (false after the project folder moved). */
+	get autostartPointsHere(): boolean {
+		try {
+			return fs.readFileSync(AUTOSTART_FILE, "utf8").includes(path.resolve(__filename));
+		} catch {
+			return false;
+		}
 	}
 
 	get startupProfileId(): string | null {
@@ -108,11 +117,11 @@ export default class AppSettings {
 			fs.writeFileSync(AUTOSTART_FILE, [
 				"[Desktop Entry]",
 				"Type=Application",
-				"Name=NippleTuner",
+				"Name=nubtune",
 				"Comment=TrackPoint acceleration tuner",
 				`Exec=${quote(process.execPath)} ${quote(script)}`,
 				`Path=${projectDir}`,
-				`Icon=${path.join(projectDir, "assets", "icons", "nippletuner-256.png")}`,
+				`Icon=${path.join(projectDir, "assets", "icons", "nubtune-256.png")}`,
 				"Terminal=false",
 				"X-GNOME-Autostart-enabled=true",
 				"",

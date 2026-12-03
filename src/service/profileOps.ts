@@ -16,7 +16,7 @@ const STATE_FILE = "state.json";
  * name, or a unique case-insensitive prefix. Throws a readable error.
  */
 export function findProfile<P extends NamedProfile>(profiles: P[], spec: string): P {
-	if (!profiles.length) throw new Error("There are no saved profiles yet. Save one in NippleTuner first.");
+	if (!profiles.length) throw new Error("There are no saved profiles yet. Save one in nubtune first.");
 	const s = spec.trim();
 	if (/^\d+$/.test(s)) {
 		const p = profiles[Number(s) - 1];
@@ -34,7 +34,7 @@ export function findProfile<P extends NamedProfile>(profiles: P[], spec: string)
 
 /** Next/previous profile after `currentId` (wraps; starts at the first/last). */
 export function cycleProfile<P extends NamedProfile>(profiles: P[], currentId: string | null, step: 1 | -1): P {
-	if (!profiles.length) throw new Error("There are no saved profiles yet. Save one in NippleTuner first.");
+	if (!profiles.length) throw new Error("There are no saved profiles yet. Save one in nubtune first.");
 	const i = profiles.findIndex((p) => p.id === currentId);
 	if (i < 0) return step > 0 ? profiles[0] : profiles[profiles.length - 1];
 	return profiles[(i + step + profiles.length) % profiles.length];

@@ -7,7 +7,7 @@ import {
 	GUI_FILE, pokeDaemon, readDaemonState, readServiceConfig, removeFile, runningGuiPid, ServiceConfig, writeServiceConfig,
 } from "./shared";
 
-const UNIT_NAME = "nippletuner.service";
+const UNIT_NAME = "nubtune.service";
 const UNIT_FILE = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"), "systemd", "user", UNIT_NAME);
 
 /** Command that undoes everything from a terminal. */
@@ -52,6 +52,16 @@ export default class BackgroundService {
 		return fs.existsSync(UNIT_FILE);
 	}
 
+	/** The unit runs this build's service program (false after the project folder moved). */
+	get pointsHere(): boolean {
+		try {
+			const daemon = path.join(path.dirname(path.resolve(__filename)), "daemon.cjs");
+			return fs.readFileSync(UNIT_FILE, "utf8").includes(daemon);
+		} catch {
+			return false;
+		}
+	}
+
 	/** Installs, enables and starts the service. Throws with a readable message on failure. */
 	install(): void {
 		const node = findNode();
@@ -66,7 +76,7 @@ export default class BackgroundService {
 		fs.mkdirSync(path.dirname(UNIT_FILE), { recursive: true });
 		fs.writeFileSync(UNIT_FILE, [
 			"[Unit]",
-			"Description=NippleTuner: keeps the applied TrackPoint profile running when the app is closed",
+			"Description=nubtune: keeps the applied TrackPoint profile running when the app is closed",
 			"",
 			"[Service]",
 			"Type=simple",

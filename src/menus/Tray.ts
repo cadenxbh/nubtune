@@ -89,7 +89,7 @@ export default class Tray {
 		const status = testing ? "Testing unsaved settings" : applied ? `Applied: ${applied.name}` : "No profile applied";
 		this.statusAction.setText(status);
 		this.turnOffAction.setEnabled(!!applied);
-		this.icon.setToolTip(`NippleTuner — ${status}`);
+		this.icon.setToolTip(`nubtune — ${status}`);
 	}
 
 	private action(text: string, onTrigger?: () => void): QAction {

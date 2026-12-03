@@ -1,6 +1,6 @@
 import { DeltaEvent, PointerDevice } from "../pointer";
 import GraphWidget from "../widgets/GraphWidget";
-import NipplePreviewWidget from "../widgets/NipplePreviewWidget";
+import NubPreviewWidget from "../widgets/NubPreviewWidget";
 import { SMOOTHING_MS } from "./constants";
 import { currentTheme } from "../util/theme";
 import StickRange from "./StickRange";
@@ -28,7 +28,7 @@ export default class LiveView {
 	private py = 0;
 	private pt = this.rt;
 	private lastDotKey = "";
-	private lastNippleKey = "";
+	private lastNubKey = "";
 	/** The speed the curve is evaluated at (PointerDevice's own estimate). */
 	private curveSpeed = 0;
 	private lastDeltaAt = -Infinity;
@@ -40,7 +40,7 @@ export default class LiveView {
 	constructor(
 		private tp: PointerDevice | null,
 		private range: StickRange,
-		private preview: NipplePreviewWidget,
+		private preview: NubPreviewWidget,
 		private graph: GraphWidget,
 		/** Current tuning shown in the window, and the views' display range. */
 		private view: () => { tuning: Tuning; displayMax: number },
@@ -62,7 +62,7 @@ export default class LiveView {
 		this.rx = this.ry = this.px = this.py = 0;
 		this.curveSpeed = 0;
 		this.lastDeltaAt = -Infinity;
-		this.lastNippleKey = this.lastDotKey = "\u0000"; // force a redraw
+		this.lastNubKey = this.lastDotKey = "\u0000"; // force a redraw
 		if (this.timer) this.attach();
 	}
 
@@ -75,7 +75,7 @@ export default class LiveView {
 	setPaused(paused: boolean): void {
 		if (paused === this.paused) return;
 		this.paused = paused;
-		if (!paused) this.lastNippleKey = this.lastDotKey = "\u0000"; // force a redraw
+		if (!paused) this.lastNubKey = this.lastDotKey = "\u0000"; // force a redraw
 	}
 
 	stop(): void {
@@ -129,10 +129,10 @@ export default class LiveView {
 		const ty = vy * g * sens.y;
 
 		const nipKey = [vx, vy, tx, ty, displayMax].map((v) => v.toFixed(3)).join();
-		if (nipKey !== this.lastNippleKey) {
-			this.lastNippleKey = nipKey;
-			this.preview.setNipple("input", { x: vx / displayMax, y: -vy / displayMax, z: 1 });
-			this.preview.setNipple("tuned", { x: tx / displayMax, y: -ty / displayMax, color: COLORS.tuned, z: 0 });
+		if (nipKey !== this.lastNubKey) {
+			this.lastNubKey = nipKey;
+			this.preview.setNub("input", { x: vx / displayMax, y: -vy / displayMax, z: 1 });
+			this.preview.setNub("tuned", { x: tx / displayMax, y: -ty / displayMax, color: COLORS.tuned, z: 0 });
 		}
 
 		// Live position on the curve graph, using the device's own speed.

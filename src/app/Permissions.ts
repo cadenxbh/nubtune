@@ -4,13 +4,14 @@ import * as os from "os";
 import { QWidget } from "@nodegui/nodegui";
 import AppSettings from "../settings/AppSettings";
 import { resolveDevice } from "../settings/deviceChoice";
+import { OLD_UDEV_RULE_FILE } from "../util/migrate";
 import { ask, showError } from "../windows/dialogs";
 
 const UINPUT = "/dev/uinput";
-const UDEV_RULE_FILE = "/etc/udev/rules.d/60-nippletuner-uinput.rules";
+const UDEV_RULE_FILE = "/etc/udev/rules.d/60-nubtune-uinput.rules";
 const UDEV_RULE = 'KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"';
 
-/** Everything that decides whether NippleTuner can work, read fresh each time. */
+/** Everything that decides whether nubtune can work, read fresh each time. */
 export interface PermissionStatus {
 	user: string;
 	/** TrackPoint event node, or null if no pointing stick was found. */
@@ -68,7 +69,12 @@ export type PermissionAction =
 	| { action: "diagnose" }; // should work but doesn't: show details
 
 /** What to do about a status (pure, so it can be tested). */
-export function planPermissions(s: PermissionStatus, udevRulePresent = fs.existsSync(UDEV_RULE_FILE)): PermissionAction {
+/** The rule exists (also under the project's old name). */
+function udevRuleExists(): boolean {
+	return fs.existsSync(UDEV_RULE_FILE) || fs.existsSync(OLD_UDEV_RULE_FILE);
+}
+
+export function planPermissions(s: PermissionStatus, udevRulePresent = udevRuleExists()): PermissionAction {
 	if (!s.devnode || (s.canRead && s.canWriteUinput)) return { action: "ok" };
 	const cmds = fixCommands(s, udevRulePresent);
 	if (cmds.length) return { action: "grant", cmds };
@@ -122,20 +128,20 @@ function requestLogout(): boolean {
 
 async function promptLogout(parent: QWidget | null, s: PermissionStatus, justAdded: boolean): Promise<void> {
 	const logout = await ask(parent, {
-		title: "NippleTuner — log out to finish",
+		title: "nubtune — log out to finish",
 		text: justAdded
 			? "Access granted. One more step: log out and back in."
-			: "Almost done: log out and back in so NippleTuner can use your TrackPoint.",
+			: "Almost done: log out and back in so nubtune can use your TrackPoint.",
 		informative:
 			`Your account (${s.user}) is in the "input" group, but this login session started before that ` +
 			`change, so it doesn't have the new access yet. Linux only applies group changes when you log in.\n\n` +
-			`After you log back in, NippleTuner will work normally. Until then it can open and edit settings, ` +
+			`After you log back in, nubtune will work normally. Until then it can open and edit settings, ` +
 			`but it can't read or tune the TrackPoint.`,
 		ok: "Log Out Now…",
 		cancel: "Later",
 	});
 	if (logout && !requestLogout()) {
-		await showError(parent, "NippleTuner", "Couldn't open your desktop's log-out dialog.", "Please log out from your desktop menu, then log back in.");
+		await showError(parent, "nubtune", "Couldn't open your desktop's log-out dialog.", "Please log out from your desktop menu, then log back in.");
 	}
 }
 
@@ -158,8 +164,8 @@ export async function ensurePermissions(parent: QWidget | null): Promise<Permiss
 		if (needGroup) reasons.push(`• read your TrackPoint (${s.devnode}) — your account needs to be in the "input" group, and it isn't yet`);
 		if (!s.canWriteUinput) reasons.push(`• create a virtual pointer to apply curves (${UINPUT} isn't writable)`);
 		const go = await ask(parent, {
-			title: "NippleTuner — permission needed",
-			text: "NippleTuner needs permission to access your TrackPoint.",
+			title: "nubtune — permission needed",
+			text: "nubtune needs permission to access your TrackPoint.",
 			informative:
 				`It needs to:\n${reasons.join("\n")}\n\n` +
 				`If you continue, your system will ask for your password and run the command(s) below as root. ` +
@@ -174,9 +180,9 @@ export async function ensurePermissions(parent: QWidget | null): Promise<Permiss
 		const r = await runAsRoot(cmds);
 		if (!r.ok) {
 			if (r.cancelled) {
-				await showError(parent, "NippleTuner", "No changes were made.", "The password prompt was cancelled. You can grant access next time NippleTuner starts.");
+				await showError(parent, "nubtune", "No changes were made.", "The password prompt was cancelled. You can grant access next time nubtune starts.");
 			} else {
-				await showError(parent, "NippleTuner", "Granting access failed.", "The command didn't succeed. Details below.", `${cmds.join("\n")}\n\n${r.output}`);
+				await showError(parent, "nubtune", "Granting access failed.", "The command didn't succeed. Details below.", `${cmds.join("\n")}\n\n${r.output}`);
 			}
 			return checkPermissions();
 		}
@@ -195,8 +201,8 @@ export async function ensurePermissions(parent: QWidget | null): Promise<Permiss
 	// Has the group in this session and still can't access: report exactly what we see.
 	await showError(
 		parent,
-		"NippleTuner — can't access the TrackPoint",
-		"NippleTuner still can't access your TrackPoint, even though permissions look correct.",
+		"nubtune — can't access the TrackPoint",
+		"nubtune still can't access your TrackPoint, even though permissions look correct.",
 		"Your session is in the \"input\" group, so this is unusual. A reboot usually fixes it. Details below.",
 		[
 			`Device: ${s.devnode}`,
@@ -204,7 +210,7 @@ export async function ensurePermissions(parent: QWidget | null): Promise<Permiss
 			`${UINPUT} writable: ${s.canWriteUinput}`,
 			`Account in input group: ${s.inGroupAccount}`,
 			`Session has input group: ${s.inGroupSession}`,
-			`udev rule present: ${fs.existsSync(UDEV_RULE_FILE)}`,
+			`udev rule present: ${udevRuleExists()}`,
 		].join("\n"),
 	);
 	return s;

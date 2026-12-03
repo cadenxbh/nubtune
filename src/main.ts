@@ -6,15 +6,32 @@ import { ensurePermissions } from "./app/Permissions";
 import { runningGuiPid } from "./service/shared";
 import { exitProcess } from "./util/exit";
 import { appIcon } from "./util/appIcon";
+import { migrateFromOldName } from "./util/migrate";
+import AppSettings from "./settings/AppSettings";
+import BackgroundService from "./service/BackgroundService";
 
 sourceMapSupport.install();
 
 async function main(): Promise<void> {
+	// The project used to be called "NippleTuner": carry settings, the
+	// autostart entry and the background service over to the new name.
+	const migrated = migrateFromOldName();
+	try {
+		const settings = new AppSettings();
+		const service = new BackgroundService();
+		// Recreate entries under the new name, or refresh them if the project
+		// folder moved (they contain absolute paths to this build).
+		if (migrated.reinstallAutostart || (settings.loadOnStartup && !settings.autostartPointsHere)) settings.setLoadOnStartup(true);
+		if (migrated.reinstallService || (service.installed && !service.pointsHere)) service.install();
+	} catch (err: any) {
+		console.error(`Couldn't update startup entries: ${err?.message ?? err}`);
+	}
+
 	// Already running (e.g. in the tray)? Bring that window up instead of
 	// starting a second copy that would fight over the TrackPoint.
 	const existing = runningGuiPid();
 	if (existing !== null && existing !== process.pid) {
-		console.log(`NippleTuner is already running (pid ${existing}); showing its window.`);
+		console.log(`nubtune is already running (pid ${existing}); showing its window.`);
 		process.kill(existing, "SIGUSR2");
 		exitProcess(0);
 		return;

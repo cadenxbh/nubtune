@@ -6,7 +6,7 @@ import { makeColor, niceStep, stepFormat } from "../util/graphics";
 import { currentTheme } from "../util/theme";
 import { paintDimOverlay } from "../util/dim";
 
-export interface NipplePreviewConfig {
+export interface NubPreviewConfig {
     title?: string;
     subtitle?: string;
     /** Value at the outer edge (position magnitude 1). */
@@ -30,7 +30,7 @@ export interface RingConfig {
 }
 
 /** A dot drawn on the preview. x, y in [-1, 1] of maxValue, +y up. */
-export interface NippleConfig {
+export interface NubConfig {
     x: number;
     y: number;
     /** Defaults to the theme's input colour. */
@@ -62,7 +62,7 @@ function previewTheme() {
         axis: t.zeroLine,
         text: t.mutedText,
         title: t.text,
-        nipple: t.accent.input,
+        nub: t.accent.input,
     };
 }
 
@@ -70,22 +70,22 @@ function previewTheme() {
  * Top-down view of the stick: position (x, y) in [-1, 1] (+y up) is drawn
  * inside a circle whose edge is `maxValue`, with labelled concentric rings.
  */
-export default class NipplePreviewWidget extends QWidget {
-    private nipples = new Map<string, NippleConfig>();
+export default class NubPreviewWidget extends QWidget {
+    private nubs = new Map<string, NubConfig>();
     private noPen: QPen;
     private colors = new Map<string, QColor>();
     private rings = new Map<string, RingConfig>();
     private zones = new Map<string, ZoneConfig>();
     private dimmed: string | null = null;
-    private config: Required<Omit<NipplePreviewConfig, "ringStep" | "format">> &
-        Pick<NipplePreviewConfig, "ringStep" | "format">;
+    private config: Required<Omit<NubPreviewConfig, "ringStep" | "format">> &
+        Pick<NubPreviewConfig, "ringStep" | "format">;
 
-    public nippleRadiusPx: number = 10;
-    public nipplePosX: number = 0;
-    public nipplePosY: number = 0;
+    public nubRadiusPx: number = 10;
+    public nubPosX: number = 0;
+    public nubPosY: number = 0;
     public padding = 12;
 
-    constructor(config: NipplePreviewConfig = {}) {
+    constructor(config: NubPreviewConfig = {}) {
         super();
         this.config = {
             title: "Stick deflection",
@@ -96,18 +96,18 @@ export default class NipplePreviewWidget extends QWidget {
             ...config,
         };
 
-        this.nipples.set("input", { x: 0, y: 0, z: 1 });
+        this.nubs.set("input", { x: 0, y: 0, z: 1 });
 
         this.noPen = new QPen();
         this.noPen.setStyle(PenStyle.NoPen);
 
-        this.setObjectName("nipple-preview");
+        this.setObjectName("nub-preview");
         this.setMinimumSize(200, 200);
         this.addEventListener(WidgetEventTypes.Paint, () => this.onPaint());
         this.addEventListener(WidgetEventTypes.Resize, () => this.update());
     }
 
-    public configure(config: NipplePreviewConfig): void {
+    public configure(config: NubPreviewConfig): void {
         Object.assign(this.config, config);
         this.update();
     }
@@ -125,17 +125,17 @@ export default class NipplePreviewWidget extends QWidget {
     }
 
     /** Adds/updates (or removes, with null) a dot. "input" is the default one. */
-    public setNipple(id: string, nipple: Partial<NippleConfig> | null): void {
-        if (!nipple) this.nipples.delete(id);
+    public setNub(id: string, nub: Partial<NubConfig> | null): void {
+        if (!nub) this.nubs.delete(id);
         else {
-            const prev = this.nipples.get(id);
-            this.nipples.set(id, { x: 0, y: 0, ...prev, ...nipple });
+            const prev = this.nubs.get(id);
+            this.nubs.set(id, { x: 0, y: 0, ...prev, ...nub });
         }
         this.update();
     }
 
-    public getNipple(id: string): NippleConfig | undefined {
-        return this.nipples.get(id);
+    public getNub(id: string): NubConfig | undefined {
+        return this.nubs.get(id);
     }
 
     /** Moves the default "input" dot. */
@@ -147,9 +147,9 @@ export default class NipplePreviewWidget extends QWidget {
     }
 
     public setPosition(x: number, y: number): void {
-        this.nipplePosX = x;
-        this.nipplePosY = y;
-        this.setNipple("input", { x, y });
+        this.nubPosX = x;
+        this.nubPosY = y;
+        this.setNub("input", { x, y });
     }
 
     private color(c: string): QColor {
@@ -283,18 +283,18 @@ export default class NipplePreviewWidget extends QWidget {
             }
         }
 
-        // --- nipples, lowest z first
+        // --- nubs, lowest z first
         painter.setPen(this.noPen);
-        const sorted = [...this.nipples.values()].sort((a, b) => (a.z ?? 0) - (b.z ?? 0));
+        const sorted = [...this.nubs.values()].sort((a, b) => (a.z ?? 0) - (b.z ?? 0));
         for (const n of sorted) {
             let px = n.x;
             let py = n.y;
             const mag = Math.hypot(px, py);
             if (mag > 1) { px /= mag; py /= mag; }
-            const nr = n.radius ?? this.nippleRadiusPx;
+            const nr = n.radius ?? this.nubRadiusPx;
             const brush = new QBrush();
             brush.setStyle(BrushStyle.SolidPattern);
-            brush.setColor(this.color(n.color ?? THEME.nipple));
+            brush.setColor(this.color(n.color ?? THEME.nub));
             painter.setBrush(brush);
             painter.drawEllipse(cx + px * R - nr, cy - py * R - nr, nr * 2, nr * 2);
         }

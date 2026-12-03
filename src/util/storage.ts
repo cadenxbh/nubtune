@@ -2,8 +2,8 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 
-/** ~/.config/NippleTuner (or $XDG_CONFIG_HOME/NippleTuner). */
-export const CONFIG_DIR = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"), "NippleTuner");
+/** ~/.config/nubtune (or $XDG_CONFIG_HOME/nubtune). */
+export const CONFIG_DIR = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"), "nubtune");
 
 export function readJSON<T>(name: string, fallback: T): T {
 	try {

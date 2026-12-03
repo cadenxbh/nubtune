@@ -70,7 +70,7 @@ export function guiRunning(): boolean {
 	return runningGuiPid() !== null;
 }
 
-/** Pid of the running NippleTuner GUI, or null. */
+/** Pid of the running nubtune GUI, or null. */
 export function runningGuiPid(): number | null {
 	const g = readJSON<ProcessMark | null>(GUI_FILE, null);
 	return g && processAlive(g.pid, "main.cjs") ? g.pid : null;

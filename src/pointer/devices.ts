@@ -21,7 +21,7 @@ export interface PointerDeviceInfo {
 }
 
 /** Name prefix of virtual devices created by this module (excluded from listings). */
-export const VIRTUAL_NAME_SUFFIX = " (NippleTuner)";
+export const VIRTUAL_NAME_SUFFIX = " (nubtune)";
 
 function hexBitmapHasBit(hexWords: string | undefined, bit: number): boolean {
 	if (!hexWords) return false;

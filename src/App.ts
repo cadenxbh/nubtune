@@ -127,7 +127,7 @@ export default class App {
 		this.device.onChange(() => {
 			this.updateStatus();
 			this.updateServiceConfig();
-			rememberApplied(this.device.appliedProfileId); // for `nippletuner toggle`
+			rememberApplied(this.device.appliedProfileId); // for `nubtune toggle`
 		});
 		this.profiles.onChange(() => this.updateStatus());
 		menu.on("file.quit", () => this.quit());
@@ -180,7 +180,7 @@ export default class App {
 
 		this.live.start();
 
-		// Command-line control (`nippletuner next`, `apply …`, …; see src/cli.ts).
+		// Command-line control (`nubtune next`, `apply …`, …; see src/cli.ts).
 		const commands = new Commands({
 			profiles: this.profiles,
 			device: this.device,
@@ -228,7 +228,7 @@ export default class App {
 		this.render();
 		this.updateStatus();
 		if (!tp) {
-			showError(this.win, "NippleTuner", "Couldn't open that device.", "Check Preferences → Check Permissions…, or pick another device.");
+			showError(this.win, "nubtune", "Couldn't open that device.", "Check Preferences → Check Permissions…, or pick another device.");
 		}
 		return !!tp;
 	}
@@ -236,7 +236,7 @@ export default class App {
 	/** Opens a link in the browser, or shows it if no browser could be started. */
 	private async openLink(url: string, what: string): Promise<void> {
 		if (await openUrl(url)) return;
-		await showError(this.win, "NippleTuner", `Couldn't open your web browser.`, `To open ${what}, visit:\n${url}`);
+		await showError(this.win, "nubtune", `Couldn't open your web browser.`, `To open ${what}, visit:\n${url}`);
 	}
 
 	/** Builds the tuning for the window's current settings. */
@@ -277,13 +277,13 @@ export default class App {
 	private async checkPermissionsNow(): Promise<void> {
 		const s = await ensurePermissions(this.win);
 		if (!s.devnode) {
-			showError(this.win, "NippleTuner", "No TrackPoint was found.", "NippleTuner looks for a pointing stick (TrackPoint). None is connected right now.");
+			showError(this.win, "nubtune", "No TrackPoint was found.", "nubtune looks for a pointing stick (TrackPoint). None is connected right now.");
 		} else if (s.canRead && s.canWriteUinput) {
 			if (this.tp) {
-				showError(this.win, "NippleTuner", "Everything's set up.", "NippleTuner has all the access it needs.");
+				showError(this.win, "nubtune", "Everything's set up.", "nubtune has all the access it needs.");
 			} else if (await ask(this.win, {
-				title: "NippleTuner",
-				text: "Access is working now. Restart NippleTuner to start using your TrackPoint?",
+				title: "nubtune",
+				text: "Access is working now. Restart nubtune to start using your TrackPoint?",
 				ok: "Restart Now",
 				cancel: "Later",
 			})) {
@@ -333,7 +333,7 @@ export default class App {
 		win.testButton.setText(device.testing ? "■ Stop Test" : "Test");
 		const editing = profiles.active?.name;
 		const state = device.testing ? "testing" : applied ? `applied: ${applied.name}` : "off";
-		win.setWindowTitle(`NippleTuner${editing ? ` — ${editing}` : ""} (${state})`);
+		win.setWindowTitle(`nubtune${editing ? ` — ${editing}` : ""} (${state})`);
 		win.menu.setEnabled("profiles.turnOff", !!applied);
 		this.tray?.setProfiles(profiles.all.map((p) => ({ id: p.id, name: p.name })), device.appliedProfileId, device.testing);
 	}
@@ -345,10 +345,10 @@ export default class App {
 			const name = this.settings.deviceKey?.split("|")[0];
 			showError(
 				null,
-				"NippleTuner",
+				"nubtune",
 				`The device you selected ("${name}") isn't connected.`,
 				info
-					? `Using ${info.name} for now. Pick a different device in Preferences → Device, or reconnect it and restart NippleTuner.`
+					? `Using ${info.name} for now. Pick a different device in Preferences → Device, or reconnect it and restart nubtune.`
 					: "No TrackPoint was found either. Pick a device in Preferences → Device.",
 			);
 		}

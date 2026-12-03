@@ -6,6 +6,7 @@ import ProfileStore, { ProfileSettings } from "../profiles/ProfileStore";
 import MainWindow from "../windows/MainWindow";
 import { openFile, saveFile, showError } from "../windows/dialogs";
 import { DEFAULT_CURVE_ID, FILE_FORMATS } from "./constants";
+import { OLD_FILE_FORMATS } from "../util/migrate";
 import CurveManager from "./CurveManager";
 import ProfileManager from "./ProfileManager";
 import TuningPanel from "./TuningPanel";
@@ -66,8 +67,8 @@ export default class ImportExport {
 		const file = await openFile(this.win, "Import Curve");
 		if (!file) return;
 		const data = JSON.parse(fs.readFileSync(file, "utf8"));
-		if (data?.format !== FILE_FORMATS.curve || !isPointList(data.points)) {
-			throw new Error("That file isn't a NippleTuner curve.");
+		if (![FILE_FORMATS.curve, OLD_FILE_FORMATS.curve].includes(data?.format) || !isPointList(data.points)) {
+			throw new Error("That file isn't a nubtune curve.");
 		}
 		this.curves.select(this.library.add(String(data.name ?? "Imported curve"), data.points).id);
 	}
@@ -91,8 +92,8 @@ export default class ImportExport {
 		const file = await openFile(this.win, "Import Profile");
 		if (!file) return;
 		const data = JSON.parse(fs.readFileSync(file, "utf8"));
-		if (data?.format !== FILE_FORMATS.profile || typeof data.settings !== "object") {
-			throw new Error("That file isn't a NippleTuner profile.");
+		if (![FILE_FORMATS.profile, OLD_FILE_FORMATS.profile].includes(data?.format) || typeof data.settings !== "object") {
+			throw new Error("That file isn't a nubtune profile.");
 		}
 		const settings: ProfileSettings = { ...this.panel.settings, ...data.settings };
 		if (data.curve && isPointList(data.curve.points)) {

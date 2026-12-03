@@ -14,20 +14,20 @@ npm run build
 npm start -- --show
 ```
 
-NippleTuner lives in the system tray and normally starts hidden. `--show` opens the window straight away. After that, click the tray icon (a pink dot in a ring) to show or hide the window.
+nubtune lives in the system tray and normally starts hidden. `--show` opens the window straight away. After that, click the tray icon (a pink dot in a ring) to show or hide the window.
 
 ## 1. First launch and permissions
 
-To read the TrackPoint and apply curves, NippleTuner needs:
+To read the TrackPoint and apply curves, nubtune needs:
 
 - read access to the pointer device (`/dev/input/event*`), which your account gets by being in the **`input`** group
 - write access to `/dev/uinput`, to create the virtual pointer that sends the tuned movement
 
-Every time it starts, NippleTuner checks these again. If something's missing, it explains what and why:
+Every time it starts, nubtune checks these again. If something's missing, it explains what and why:
 
 | You see | What to do |
 |---|---|
-| **"NippleTuner needs permission to access your TrackPoint"** | Click **Grant Access…** and enter your password. **Show Details** lists the exact commands it runs as root (`usermod -aG input <you>`, plus a one-line udev rule if `/dev/uinput` needs it). Nothing else is changed. |
+| **"nubtune needs permission to access your TrackPoint"** | Click **Grant Access…** and enter your password. **Show Details** lists the exact commands it runs as root (`usermod -aG input <you>`, plus a one-line udev rule if `/dev/uinput` needs it). Nothing else is changed. |
 | **"Log out to finish"** | Linux only applies group changes at login. Click **Log Out Now…** (or log out yourself) and log back in. |
 
 You only do this once. You can re-run the check any time from **Preferences → Check Permissions…**.
@@ -51,7 +51,7 @@ By default the graphs pause and grey out while the window isn't focused, to save
 
 1. **Pick a curve** from the dropdown. **Linear** or **Sine ease-in** are good places to start. Shapes that start very flat, like **Cubic** or **Quartic**, barely move the pointer on light pushes.
 2. **Click Test.** Your current settings now drive the real pointer. Move it around and adjust the sliders; changes apply instantly. Click **■ Stop Test** to go back. A test also ends when you close the window.
-3. **Click Save & Apply** and give the profile a name. NippleTuner saves it and keeps it running, even with the window closed. The window title shows what's applied, for example *"(applied: Gaming)"*.
+3. **Click Save & Apply** and give the profile a name. nubtune saves it and keeps it running, even with the window closed. The window title shows what's applied, for example *"(applied: Gaming)"*.
 
 If something goes wrong and the TrackPoint feels unusable, use the touchpad: click **Stop Test**, or tray → **Turn Off**.
 
@@ -72,27 +72,27 @@ Built-in curves can't be changed. **Edit** on one makes an editable copy instead
 
 In **Preferences**:
 
-- **Load on Startup:** starts NippleTuner (in the tray) when you log in.
+- **Load on Startup:** starts nubtune (in the tray) when you log in.
 - **Startup Profile ▸:** the profile to apply automatically when it starts.
 - **Show GUI on Startup:** open the window as well. It's off by default, so the app starts quietly in the tray.
 
 ## 6. Optional extras
 
-- **Keep Applied Profile Running When Closed** (Preferences): installs a small per-user background service. It keeps your applied profile working when NippleTuner isn't running, including right after login. While the window is open, the app is in charge and the service waits. To undo it, uncheck the option, or run `systemctl --user disable --now nippletuner.service`.
+- **Keep Applied Profile Running When Closed** (Preferences): installs a small per-user background service. It keeps your applied profile working when nubtune isn't running, including right after login. While the window is open, the app is in charge and the service waits. To undo it, uncheck the option, or run `systemctl --user disable --now nubtune.service`.
 - **Device ▸** (Preferences): if the wrong device was picked automatically, choose the right one here. The switch happens immediately and is remembered.
 - **Theme ▸** (Preferences): Match System, Light or Dark. Applies instantly.
 - **Profiles menu:** switch between saved profiles, rename them, or delete them. **File → Import/Export Profile** shares a profile as a file; a custom curve is included.
-- **Hotkeys and scripts:** see the [command-line reference](cli.md). For example, bind `nippletuner next` to a key to cycle profiles.
+- **Hotkeys and scripts:** see the [command-line reference](cli.md). For example, bind `nubtune next` to a key to cycle profiles.
 - **Help menu:** **Quick Start Guide** (<kbd>F1</kbd>) opens this guide in your browser, and **Report an Issue…** opens a new issue on GitHub.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| "Another program is controlling the TrackPoint" | Something else has exclusive control of the device, such as a remapping tool with a TrackPoint preset (for example input-remapper). Close or reconfigure it. Only one copy of NippleTuner runs at a time, so a second launch just shows the existing window. |
-| The pointer feels "doubled" (too fast) | The desktop re-enabled its own acceleration on NippleTuner's virtual pointer. NippleTuner turns it off again within a few seconds. If it keeps happening, set the desktop's mouse acceleration to *flat*. |
+| "Another program is controlling the TrackPoint" | Something else has exclusive control of the device, such as a remapping tool with a TrackPoint preset (for example input-remapper). Close or reconfigure it. Only one copy of nubtune runs at a time, so a second launch just shows the existing window. |
+| The pointer feels "doubled" (too fast) | The desktop re-enabled its own acceleration on nubtune's virtual pointer. nubtune turns it off again within a few seconds. If it keeps happening, set the desktop's mouse acceleration to *flat*. |
 | Nothing happens when pushing | Check **Preferences → Check Permissions…** and **Preferences → Device**. |
-| Hotkeys don't work while the app is closed | Turn on *Keep Applied Profile Running When Closed*, or keep NippleTuner running in the tray. |
+| Hotkeys don't work while the app is closed | Turn on *Keep Applied Profile Running When Closed*, or keep nubtune running in the tray. |
 
 ---
 

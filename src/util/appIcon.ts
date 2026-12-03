@@ -1,12 +1,12 @@
 import { QIcon, QSize } from "@nodegui/nodegui";
 import * as path from "path";
 
-/** Sizes rendered in assets/icons (nippletuner-<size>.png). */
+/** Sizes rendered in assets/icons (nubtune-<size>.png). */
 export const ICON_SIZES = [16, 24, 32, 48, 64, 128, 256, 512];
 
-/** assets/icons/nippletuner-<size>.png (dist/main.cjs → ../assets). */
+/** assets/icons/nubtune-<size>.png (dist/main.cjs → ../assets). */
 export function iconFile(size: number): string {
-	return path.resolve(__dirname, "..", "assets", "icons", `nippletuner-${size}.png`);
+	return path.resolve(__dirname, "..", "assets", "icons", `nubtune-${size}.png`);
 }
 
 let icon: QIcon | null = null;

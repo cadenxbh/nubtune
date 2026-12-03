@@ -1,5 +1,5 @@
 import GraphWidget from "../widgets/GraphWidget";
-import NipplePreviewWidget from "../widgets/NipplePreviewWidget";
+import NubPreviewWidget from "../widgets/NubPreviewWidget";
 import { currentTheme } from "../util/theme";
 import { Tuning } from "./tuning";
 
@@ -12,7 +12,7 @@ export default class CurveView {
 	/** Speed at the edge of the preview / top of the graph (counts/ms). */
 	displayMax = 1;
 
-	constructor(private graph: GraphWidget, private preview: NipplePreviewWidget) {}
+	constructor(private graph: GraphWidget, private preview: NubPreviewWidget) {}
 
 	render(t: Tuning, independentAxes: boolean): void {
 		const { graph, preview } = this;

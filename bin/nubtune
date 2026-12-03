@@ -1,5 +1,5 @@
 #!/bin/sh
-# NippleTuner command-line control. Run `nippletuner help` for commands.
+# nubtune command-line control. Run `nubtune help` for commands.
 # Finds Node even from hotkeys/launchers, where PATH may not include nvm.
 DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 NODE="$(command -v node 2>/dev/null)"
@@ -9,7 +9,7 @@ if [ -z "$NODE" ]; then
 	done
 fi
 if [ -z "$NODE" ]; then
-	echo "nippletuner: Node.js wasn't found" >&2
+	echo "nubtune: Node.js wasn't found" >&2
 	exit 1
 fi
 exec "$NODE" "$DIR/dist/cli.cjs" "$@"

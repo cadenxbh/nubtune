@@ -1,10 +1,10 @@
 /**
- * nippletuner — command-line control for NippleTuner (good for hotkeys).
+ * nubtune — command-line control for nubtune (good for hotkeys).
  *
- *   nippletuner next            apply the next profile
- *   nippletuner apply Gaming    apply a profile by name / prefix / number
- *   nippletuner toggle          off ↔ last profile
- *   nippletuner help            everything else
+ *   nubtune next            apply the next profile
+ *   nubtune apply Gaming    apply a profile by name / prefix / number
+ *   nubtune toggle          off ↔ last profile
+ *   nubtune help            everything else
  *
  * Talks to the running app over a Unix socket. If the app isn't running but
  * the background service is installed, profile commands update what the
@@ -31,29 +31,29 @@ import { readDaemonState } from "./service/shared";
 const PROJECT_DIR = path.dirname(path.dirname(path.resolve(__filename))); // dist/cli.cjs → project
 const QODE = path.join(PROJECT_DIR, "node_modules", "@nodegui", "qode", "binaries", "qode");
 const MAIN = path.join(PROJECT_DIR, "dist", "main.cjs");
-const WRAPPER = path.join(PROJECT_DIR, "bin", "nippletuner");
+const WRAPPER = path.join(PROJECT_DIR, "bin", "nubtune");
 
 function usage(): string {
 	const width = Math.max(...COMMAND_HELP.map(([c]) => c.length), "install-cli".length) + 2;
 	return [
-		"Usage: nippletuner <command> [--quiet] [--json]",
+		"Usage: nubtune <command> [--quiet] [--json]",
 		"",
 		"Commands:",
 		...COMMAND_HELP.map(([c, d]) => `  ${c.padEnd(width)}${d}`),
-		`  ${"start".padEnd(width)}start NippleTuner in the tray (if it isn't running)`,
-		`  ${"install-cli".padEnd(width)}link this command into ~/.local/bin so \`nippletuner\` works anywhere`,
+		`  ${"start".padEnd(width)}start nubtune in the tray (if it isn't running)`,
+		`  ${"install-cli".padEnd(width)}link this command into ~/.local/bin so \`nubtune\` works anywhere`,
 		"",
 		"Options:",
 		"  --quiet   don't show a desktop notification for the change",
 		"  --json    print machine-readable output",
 		"",
 		"Profiles can be given by name, a unique start of the name, or their number from `list`.",
-		"Hotkeys: bind e.g. `nippletuner next` in System Settings → Keyboard → Shortcuts → Custom Shortcuts.",
+		"Hotkeys: bind e.g. `nubtune next` in System Settings → Keyboard → Shortcuts → Custom Shortcuts.",
 	].join("\n");
 }
 
 function launchGui(show: boolean): void {
-	if (!fs.existsSync(QODE) || !fs.existsSync(MAIN)) throw new Error(`NippleTuner isn't built (missing ${MAIN}). Run "npm run build".`);
+	if (!fs.existsSync(QODE) || !fs.existsSync(MAIN)) throw new Error(`nubtune isn't built (missing ${MAIN}). Run "npm run build".`);
 	spawn(QODE, [MAIN, ...(show ? ["--show"] : [])], { cwd: PROJECT_DIR, detached: true, stdio: "ignore" }).unref();
 }
 
@@ -70,7 +70,7 @@ function offline(req: Request): Response {
 			return {
 				ok: true,
 				message: [
-					"NippleTuner window: not running",
+					"nubtune window: not running",
 					`Background service: ${service.installed ? (running ? "running (applying a profile)" : "installed, idle") : "not installed"}`,
 					`Applied: ${applied ? applied.name : "nothing (TrackPoint unchanged)"}`,
 				].join("\n"),
@@ -95,8 +95,8 @@ function offline(req: Request): Response {
 				return {
 					ok: false,
 					message:
-						"NippleTuner isn't running, so there's nothing to change.\n" +
-						"Start it with `nippletuner start`, or turn on Preferences → \"Keep Applied Profile Running When Closed\" " +
+						"nubtune isn't running, so there's nothing to change.\n" +
+						"Start it with `nubtune start`, or turn on Preferences → \"Keep Applied Profile Running When Closed\" " +
 						"so profile hotkeys also work while it's closed.",
 				};
 			}
@@ -127,18 +127,18 @@ function offline(req: Request): Response {
 		case "show":
 		case "toggle-window":
 			launchGui(true);
-			return { ok: true, message: "Starting NippleTuner…" };
+			return { ok: true, message: "Starting nubtune…" };
 		case "hide":
 		case "quit":
-			return { ok: true, message: "NippleTuner isn't running." };
+			return { ok: true, message: "nubtune isn't running." };
 		default:
-			return { ok: false, message: `Unknown command "${req.cmd}". Try: nippletuner help` };
+			return { ok: false, message: `Unknown command "${req.cmd}". Try: nubtune help` };
 	}
 }
 
 function installCli(): Response {
 	const binDir = path.join(os.homedir(), ".local", "bin");
-	const link = path.join(binDir, "nippletuner");
+	const link = path.join(binDir, "nubtune");
 	fs.mkdirSync(binDir, { recursive: true });
 	try {
 		fs.unlinkSync(link);
@@ -166,10 +166,10 @@ async function main(): Promise<number> {
 	} else if (cmd === "start") {
 		try {
 			res = await send({ cmd: "status", args: [] });
-			res = { ok: true, message: "NippleTuner is already running." };
+			res = { ok: true, message: "nubtune is already running." };
 		} catch {
 			launchGui(false);
-			res = { ok: true, message: "Started NippleTuner (in the tray)." };
+			res = { ok: true, message: "Started nubtune (in the tray)." };
 		}
 	} else {
 		const req: Request = { cmd, args, notify };

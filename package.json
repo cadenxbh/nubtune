@@ -1,7 +1,7 @@
 {
-  "name": "nodegui-simple-starter",
+  "name": "nubtune",
   "version": "1.0.0",
-  "description": "A NodeGui starter project",
+  "description": "Custom acceleration curves for your TrackPoint on Linux",
   "scripts": {
     "build": "npm run build-code && npm run build-bundle",
     "build-code": "tsc",
@@ -12,7 +12,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sedwards2009/nodegui-simple-starter.git"
+    "url": "git+https://github.com/cadenxbh/nubtune.git"
+  },
+  "bin": {
+    "nubtune": "bin/nubtune"
   },
   "keywords": [
     "nodegui"
@@ -20,9 +23,9 @@
   "author": "Simon Edwards",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/sedwards2009/nodegui-simple-starter/issues"
+    "url": "https://github.com/cadenxbh/nubtune/issues"
   },
-  "homepage": "https://github.com/sedwards2009/nodegui-simple-starter#readme",
+  "homepage": "https://github.com/cadenxbh/nubtune#readme",
   "devDependencies": {
     "@types/node": "^18.19.130",
     "esbuild": "^0.18.4",

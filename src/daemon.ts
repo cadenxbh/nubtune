@@ -1,5 +1,5 @@
 /**
- * NippleTuner background service: keeps the applied profile running while
+ * nubtune background service: keeps the applied profile running while
  * the GUI isn't open. Runs under plain Node (no Qt), started by the systemd
  * user unit the GUI installs (Preferences → Keep Applied Profile Running…).
  *
@@ -25,7 +25,7 @@ let lastFlatten = 0;
 let lastError = "";
 
 function log(msg: string): void {
-	console.log(`[nippletuner-daemon] ${msg}`);
+	console.log(`[nubtune-daemon] ${msg}`);
 }
 
 function writeState(active: boolean): void {
@@ -49,7 +49,7 @@ function tick(): void {
 	const cfg = readServiceConfig();
 	const gui = guiRunning();
 	if (!cfg || gui) {
-		release(gui ? "the NippleTuner window is running" : "no profile to apply");
+		release(gui ? "the nubtune window is running" : "no profile to apply");
 		writeState(false);
 		return;
 	}

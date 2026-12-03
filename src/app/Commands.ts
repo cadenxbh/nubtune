@@ -21,8 +21,8 @@ export const COMMAND_HELP: [string, string][] = [
 	["next / prev", "apply the next / previous profile (wraps around)"],
 	["toggle", "turn off, or re-apply the last profile if off"],
 	["off", "stop applying any profile (TrackPoint back to normal)"],
-	["show / hide / toggle-window", "show or hide the NippleTuner window"],
-	["quit", "quit NippleTuner"],
+	["show / hide / toggle-window", "show or hide the nubtune window"],
+	["quit", "quit nubtune"],
 ];
 
 /** Runs CLI requests against the running app. */
@@ -87,7 +87,7 @@ export default class Commands {
 				return { ok: true, message: this.host.windowVisible() ? "Window shown." : "Window hidden." };
 			case "quit":
 				setTimeout(() => this.host.quit(), 50); // reply first
-				return { ok: true, message: "Quitting NippleTuner." };
+				return { ok: true, message: "Quitting nubtune." };
 			default:
 				return { ok: false, message: `Unknown command "${req.cmd}". Try: help` };
 		}
@@ -100,13 +100,13 @@ export default class Commands {
 		if (device.appliedProfileId !== id) {
 			return { ok: false, message: `Couldn't apply "${p.name}" (is the TrackPoint available?).` };
 		}
-		if (req.notify !== false) this.host.notify("NippleTuner", `Applied profile: ${p.name}`);
+		if (req.notify !== false) this.host.notify("nubtune", `Applied profile: ${p.name}`);
 		return { ok: true, message: `Applied "${p.name}".` };
 	}
 
 	private off(req: Request): Response {
 		this.host.device.apply(null);
-		if (req.notify !== false) this.host.notify("NippleTuner", "Turned off — TrackPoint back to normal");
+		if (req.notify !== false) this.host.notify("nubtune", "Turned off — TrackPoint back to normal");
 		return { ok: true, message: "Turned off (TrackPoint back to normal)." };
 	}
 }

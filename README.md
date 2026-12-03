@@ -1,15 +1,15 @@
-# NippleTuner
+# nubtune
 
 Custom acceleration curves for your **TrackPoint** (or any mouse-like pointer) on Linux, with a live preview of what the stick is doing.
 
-![NippleTuner main window](docs/images/main-window.png)
+![nubtune main window](docs/images/main-window.png)
 
-Most Linux setups only give a TrackPoint one speed slider and a fixed acceleration profile. NippleTuner lets you shape the whole response: how fine slow, gentle pushes feel, how fast a hard push goes, and everything in between. You get a deadzone, a top-speed limit, and separate X/Y sensitivity, all saved as profiles you can switch from the tray, a hotkey, or the command line.
+Most Linux setups only give a TrackPoint one speed slider and a fixed acceleration profile. nubtune lets you shape the whole response: how fine slow, gentle pushes feel, how fast a hard push goes, and everything in between. You get a deadzone, a top-speed limit, and separate X/Y sensitivity, all saved as profiles you can switch from the tray, a hotkey, or the command line.
 
 ## Docs
 
 - **[Quick start guide](docs/quick-start.md)**: install, first launch, and tuning your first profile.
-- **[Command-line reference](docs/cli.md)**: the `nippletuner` command, with hotkey setup.
+- **[Command-line reference](docs/cli.md)**: the `nubtune` command, with hotkey setup.
 
 ## Features
 
@@ -19,8 +19,8 @@ Most Linux setups only give a TrackPoint one speed slider and a fixed accelerati
 - **Test before saving.** **Test** runs your unsaved settings on the real pointer. **Save & Apply** stores them as a profile and keeps it running.
 - **Profiles.** Save, rename, import and export them (custom curves travel with an exported profile). Pick one to load at startup.
 - **Lives in the tray.** It can start at login, starts hidden by default, and only one copy runs at a time.
-- **Works with the app closed (optional).** A small per-user background service keeps your applied profile running while NippleTuner is closed. Turning it off removes it completely.
-- **Command line and hotkeys.** `nippletuner next`, `nippletuner apply Gaming`, `nippletuner toggle`, and more.
+- **Works with the app closed (optional).** A small per-user background service keeps your applied profile running while nubtune is closed. Turning it off removes it completely.
+- **Command line and hotkeys.** `nubtune next`, `nubtune apply Gaming`, `nubtune toggle`, and more.
 - **Fits your desktop.** It uses your system's native Qt look and follows its light or dark theme, or you can force Light/Dark. Theme and device changes apply instantly.
 - **Any pointer device.** It picks the TrackPoint automatically, or you can choose a device in Preferences.
 - **Sets up its own permissions.** On startup it checks what it needs and walks you through fixing anything missing: it asks for your password once to add you to the `input` group, then reminds you to log out and back in.
@@ -29,13 +29,13 @@ Most Linux setups only give a TrackPoint one speed slider and a fixed accelerati
 
 - Linux with **X11** (developed on Linux Mint 21 / Cinnamon on a ThinkPad). Wayland hasn't been tested.
 - **Node.js 18+** and npm, to build. The CLI and background service also run on Node.
-- Access to `/dev/input` and `/dev/uinput`. NippleTuner checks this at startup and offers to fix it (see the [quick start](docs/quick-start.md#1-first-launch-and-permissions)).
+- Access to `/dev/input` and `/dev/uinput`. nubtune checks this at startup and offers to fix it (see the [quick start](docs/quick-start.md#1-first-launch-and-permissions)).
 
 ## Install
 
 ```sh
-git clone https://github.com/cadenxbh/NippleTuner.git
-cd NippleTuner
+git clone https://github.com/cadenxbh/nubtune.git
+cd nubtune
 npm install
 npm run build
 npm start -- --show
@@ -45,16 +45,16 @@ npm start -- --show
 
 ## How it works
 
-NippleTuner reads raw movement from the pointer's `/dev/input/event*` device. When a profile is applied, it **grabs** the device (so the desktop stops reading it directly), runs every movement through your curve, and sends the result out through a virtual pointer created with `uinput`. It also turns off the desktop's own acceleration on that virtual pointer, so the two don't stack.
+nubtune reads raw movement from the pointer's `/dev/input/event*` device. When a profile is applied, it **grabs** the device (so the desktop stops reading it directly), runs every movement through your curve, and sends the result out through a virtual pointer created with `uinput`. It also turns off the desktop's own acceleration on that virtual pointer, so the two don't stack.
 
-This happens in software because libinput only added custom acceleration curves in version 1.23, and many current distros ship older versions. If NippleTuner stops for any reason, the kernel releases the grab and your pointer goes straight back to normal.
+This happens in software because libinput only added custom acceleration curves in version 1.23, and many current distros ship older versions. If nubtune stops for any reason, the kernel releases the grab and your pointer goes straight back to normal.
 
 ## Undoing everything
 
-- **Pointer back to normal:** tray → **Turn Off**, or `nippletuner off`.
-- **Background service:** uncheck Preferences → *Keep Applied Profile Running When Closed*. From a terminal: `systemctl --user disable --now nippletuner.service`.
-- **Start at login:** uncheck Preferences → *Load on Startup*. That removes `~/.config/autostart/nippletuner.desktop`.
-- **Settings, profiles and curves:** delete `~/.config/NippleTuner/`.
+- **Pointer back to normal:** tray → **Turn Off**, or `nubtune off`.
+- **Background service:** uncheck Preferences → *Keep Applied Profile Running When Closed*. From a terminal: `systemctl --user disable --now nubtune.service`.
+- **Start at login:** uncheck Preferences → *Load on Startup*. That removes `~/.config/autostart/nubtune.desktop`.
+- **Settings, profiles and curves:** delete `~/.config/nubtune/`.
 
 ## Development
 
@@ -69,7 +69,7 @@ npm start -- --show  # run the app with its window open
 |---|---|---|
 | `dist/main.cjs` | the app | qode (NodeGui's Qt-enabled Node) |
 | `dist/daemon.cjs` | the background service | plain Node |
-| `dist/cli.cjs` | the `nippletuner` command | plain Node |
+| `dist/cli.cjs` | the `nubtune` command | plain Node |
 
 ```
 src/

@@ -2,7 +2,7 @@
  * Project links used by the Help menu. Change these if you fork the project
  * or host the docs elsewhere.
  */
-export const REPOSITORY_URL = "https://github.com/cadenxbh/NippleTuner";
+export const REPOSITORY_URL = "https://github.com/cadenxbh/nubtune";
 
 export const LINKS = {
 	/** Help → Report an Issue… */

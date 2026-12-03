@@ -1,11 +1,11 @@
 import { QMainWindow, QWidget, FlexLayout, QComboBox, QPushButton, QCheckBox, WidgetEventTypes } from "@nodegui/nodegui";
-import NipplePreviewWidget from "../widgets/NipplePreviewWidget";
+import NubPreviewWidget from "../widgets/NubPreviewWidget";
 import GraphWidget from "../widgets/GraphWidget";
 import SliderWidget from "../widgets/SliderWidget";
 import AppMenu from "../menus/AppMenu";
 
 export default class MainWindow extends QMainWindow {
-    public previewWidget: NipplePreviewWidget;
+    public previewWidget: NubPreviewWidget;
     public graphWidget: GraphWidget;
     public presetBox: QComboBox;
     public testButton: QPushButton;
@@ -24,7 +24,7 @@ export default class MainWindow extends QMainWindow {
     constructor() {
         super();
 
-        this.setWindowTitle("NippleTuner");
+        this.setWindowTitle("nubtune");
         this.resize(1100, 720);
 
         this.menu = new AppMenu();
@@ -35,8 +35,8 @@ export default class MainWindow extends QMainWindow {
         const layout = new FlexLayout();
         centralWidget.setLayout(layout);
 
-        // Left: nipple preview
-        this.previewWidget = new NipplePreviewWidget();
+        // Left: nub preview
+        this.previewWidget = new NubPreviewWidget();
         layout.addWidget(this.previewWidget);
 
         // Right: curve graph with the preset dropdown underneath
@@ -112,7 +112,7 @@ export default class MainWindow extends QMainWindow {
             flex: 1;
             flex-direction: row;
         }
-        #nipple-preview {
+        #nub-preview {
             flex: 1;
             margin: 8px;
         }
@@ -181,7 +181,7 @@ export default class MainWindow extends QMainWindow {
         return this.independentCheck.isChecked();
     }
 
-    public getPreview(): NipplePreviewWidget {
+    public getPreview(): NubPreviewWidget {
         return this.previewWidget;
     }
 
